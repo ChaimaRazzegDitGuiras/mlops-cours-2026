@@ -27,6 +27,7 @@ Code retour : 0
 
 
 ### Après (années, propre, drift, corrompu)
+Les échecs de médiane ci-dessous portent sur la colonne duration.
 
 $ python -m src.validate_data /tmp/dataset_years.csv
 {
