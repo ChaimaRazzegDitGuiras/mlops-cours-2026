@@ -20,13 +20,10 @@ ENV = {
     "AWS_DEFAULT_REGION": "us-east-1",
 }
 
-S3_CREDENTIALS = k8s.V1EnvFromSource(
-    secret_ref=k8s.V1SecretEnvSource(name="s3-credentials")
-)
+S3_CREDENTIALS = k8s.V1EnvFromSource(secret_ref=k8s.V1SecretEnvSource(name="s3-credentials"))
 
 
-def stage(task_id: str, module: str, *args: str,
-          xcom=False, memory="1Gi", retries=0):
+def stage(task_id: str, module: str, *args: str, xcom=False, memory="1Gi", retries=0):
     """Une task = un pod qui exécute une étape du pipeline."""
     return KubernetesPodOperator(
         task_id=task_id,
@@ -34,8 +31,12 @@ def stage(task_id: str, module: str, *args: str,
         namespace="airflow",
         image=IMAGE,
         cmds=[
-            "python", "-m", "pipelines.stage",
-            module, "--workspace", WORKSPACE,
+            "python",
+            "-m",
+            "pipelines.stage",
+            module,
+            "--workspace",
+            WORKSPACE,
         ],
         arguments=[
             *(["--xcom"] if xcom else []),
@@ -57,10 +58,7 @@ def stage(task_id: str, module: str, *args: str,
 
 with DAG(
     dag_id="scoring_dag",
-    description=(
-        "Credit scoring : ingest -> validate -> prepare "
-        "-> train -> evaluate -> register"
-    ),
+    description=("Credit scoring : ingest -> validate -> prepare -> train -> evaluate -> register"),
     schedule=None,
     start_date=datetime(2026, 1, 1, tzinfo=UTC),
     catchup=False,
@@ -70,7 +68,6 @@ with DAG(
     },
     tags=["mlops", "lab2"],
 ) as dag:
-
     ingest = stage("ingest", "src.download", retries=3)
     validate = stage("validate", "src.validate_data", memory="512Mi")
     prepare = stage("prepare", "src.prepare")

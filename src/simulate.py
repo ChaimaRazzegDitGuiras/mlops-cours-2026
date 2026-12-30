@@ -1,4 +1,3 @@
-
 """Fabrique des données de test à partir de vraies données (Lab 3)."""
 
 import argparse
