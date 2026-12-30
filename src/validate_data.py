@@ -75,8 +75,11 @@ def build_expectations(cfg: DatasetConfig, ref: pd.DataFrame) -> list:
         # Ordre de grandeur : attrape une erreur d'unité qui reste dans les bornes
         median = float(ref[col].median())
         if median > 0:
-            add(E.ExpectColumnMedianToBeBetween(
-                column=col, min_value=median / 2, max_value=median * 2))
+            add(
+                E.ExpectColumnMedianToBeBetween(
+                    column=col, min_value=median / 2, max_value=median * 2
+                )
+            )
 
     # 4. Catégorielles : modalités vues à l'entraînement (une autre est inconnue du modèle)
     for col in categorical:

@@ -72,6 +72,8 @@ def run_stage(module: str, args=(), inputs=None, outputs=None, env=None) -> None
 
         if error is not None:
             raise error
+
+
 # --- Airflow : dossier de travail du run, sur S3 (ou en local pour tester) ---------------
 def _s3(workspace: str):
     """Client S3 (endpoint et identifiants lus dans l'environnement), bucket, préfixe."""

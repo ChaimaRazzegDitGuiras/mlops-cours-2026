@@ -55,15 +55,11 @@ def column_drift(ref: pd.Series, cur: pd.Series, numeric: bool) -> dict:
     if numeric:
         p_value = ks_2samp(ref.dropna(), cur.dropna()).pvalue
         scale = ref.std() or 1.0
-        wasserstein = wasserstein_distance(
-            ref.dropna(), cur.dropna()
-        ) / scale
+        wasserstein = wasserstein_distance(ref.dropna(), cur.dropna()) / scale
         test = "KS"
     else:
         sample = np.repeat(["reference", "courant"], [len(ref), len(cur)])
-        table = pd.crosstab(
-            pd.concat([ref, cur]).astype(str).to_numpy(), sample
-        )
+        table = pd.crosstab(pd.concat([ref, cur]).astype(str).to_numpy(), sample)
         p_value = chi2_contingency(table)[1] if len(table) > 1 else 1.0
         wasserstein, test = None, "chi2"
 
@@ -78,9 +74,9 @@ def column_drift(ref: pd.Series, cur: pd.Series, numeric: bool) -> dict:
 def numeric_columns(cfg: DatasetConfig, ref: pd.DataFrame) -> list:
     """Identifie les colonnes numériques."""
     return [
-        c for c in cfg.columns
-        if c not in (cfg.target, *cfg.categorical)
-        and pd.api.types.is_numeric_dtype(ref[c])
+        c
+        for c in cfg.columns
+        if c not in (cfg.target, *cfg.categorical) and pd.api.types.is_numeric_dtype(ref[c])
     ]
 
 
@@ -97,10 +93,7 @@ def detect(
 
     for col in cfg.columns:
         stats = column_drift(ref[col], cur[col], col in numeric)
-        drift = (
-            stats["p_value"] < ks_alpha
-            and stats["psi"] >= psi_threshold
-        )
+        drift = stats["p_value"] < ks_alpha and stats["psi"] >= psi_threshold
         rows.append({"column": col, **stats, "drift": drift})
 
     return rows
@@ -124,17 +117,11 @@ def evidently_report(
         categorical_columns=[c for c in cfg.columns if c not in numeric],
     )
 
-    report = Report([
-        DataDriftPreset(columns=cfg.columns, drift_share=drift_share)
-    ])
+    report = Report([DataDriftPreset(columns=cfg.columns, drift_share=drift_share)])
 
     snapshot = report.run(
-        Dataset.from_pandas(
-            cur[cfg.columns], data_definition=definition
-        ),
-        Dataset.from_pandas(
-            ref[cfg.columns], data_definition=definition
-        ),
+        Dataset.from_pandas(cur[cfg.columns], data_definition=definition),
+        Dataset.from_pandas(ref[cfg.columns], data_definition=definition),
     )
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -170,13 +157,9 @@ def markdown(rows: list, summary: dict) -> str:
 
 
 def main() -> int:
-    defaults = yaml.safe_load(
-        Path("params.yaml").read_text(encoding="utf-8")
-    )["drift"]
+    defaults = yaml.safe_load(Path("params.yaml").read_text(encoding="utf-8"))["drift"]
 
-    parser = argparse.ArgumentParser(
-        description=__doc__.splitlines()[0]
-    )
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("reference", nargs="?", default=str(REFERENCE_CSV))
     parser.add_argument("current", nargs="?", default=str(CURRENT_CSV))
     parser.add_argument("--ks-alpha", type=float, default=defaults["ks_alpha"])
@@ -202,9 +185,7 @@ def main() -> int:
     ref = pd.read_csv(args.reference)
     cur = pd.read_csv(args.current)
 
-    rows = detect(
-        cfg, ref, cur, args.ks_alpha, args.psi_threshold
-    )
+    rows = detect(cfg, ref, cur, args.ks_alpha, args.psi_threshold)
 
     drifted = [r["column"] for r in rows if r["drift"]]
     share = len(drifted) / len(rows)
@@ -224,9 +205,7 @@ def main() -> int:
             "reference": len(ref),
             "current": len(cur),
         },
-        "evidently": evidently_report(
-            cfg, ref, cur, args.drift_share, REPORT_HTML
-        ),
+        "evidently": evidently_report(cfg, ref, cur, args.drift_share, REPORT_HTML),
         "columns": rows,
     }
 
@@ -243,21 +222,11 @@ def main() -> int:
     )
 
     print(markdown(rows, summary))
-    print(
-        f"Evidently (p-value seule) : "
-        f"{summary['evidently']['drifted_columns']} colonne(s)"
-    )
+    print(f"Evidently (p-value seule) : {summary['evidently']['drifted_columns']} colonne(s)")
 
-    verdict = (
-        "DRIFT DÉTECTÉ"
-        if summary["drift_detected"]
-        else "pas de drift"
-    )
+    verdict = "DRIFT DÉTECTÉ" if summary["drift_detected"] else "pas de drift"
 
-    print(
-        f"{verdict} : {drifted} "
-        f"({share:.0%} des colonnes, seuil {args.drift_share:.0%})"
-    )
+    print(f"{verdict} : {drifted} ({share:.0%} des colonnes, seuil {args.drift_share:.0%})")
 
     return 1 if summary["drift_detected"] and not args.no_fail else 0
 

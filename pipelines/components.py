@@ -1,4 +1,3 @@
-
 """Composants KFP du pipeline de scoring (Lab 2).
 
 Chaque composant tourne dans l'image « projet » PIPELINE_IMAGE (pipelines/Dockerfile), qui
@@ -15,10 +14,10 @@ import os
 
 from kfp import dsl
 from kfp.dsl import (
+    HTML,
     Artifact,
     ClassificationMetrics,
     Dataset,
-    HTML,
     Input,
     Markdown,
     Metrics,
@@ -230,9 +229,7 @@ def evaluate_model(
 
     # Matrice de confusion au seuil de décision, avec les libellés réels de la cible.
     positive = str(cfg.positive_class)
-    others = sorted(
-        set(pd.read_csv(test_data.path)[cfg.target].astype(str)) - {positive}
-    )
+    others = sorted(set(pd.read_csv(test_data.path)[cfg.target].astype(str)) - {positive})
     negative = others[0] if len(others) == 1 else f"non {positive}"
 
     c = results["confusion"]
