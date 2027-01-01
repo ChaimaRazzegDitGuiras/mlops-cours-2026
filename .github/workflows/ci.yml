@@ -99,6 +99,15 @@ jobs:
           load: true  # dans le Docker du runner, pour le test de fumée
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Contrôle — le conteneur ne tourne pas en root
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+        run: |
+          USER_CONF=$(docker inspect --format '{{.Config.User}}' "$IMAGE")
+          echo "USER configuré : '${USER_CONF}'"
+          case "$USER_CONF" in
+            ""|0|root|0:*|root:*) echo "::error::le conteneur tourne en root"; exit 1 ;;
+          esac
       - name: Test de fumée (le conteneur démarre et prédit)
         env:
           IMAGE: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
