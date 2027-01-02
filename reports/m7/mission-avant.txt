@@ -1,0 +1,3 @@
+== 01:16:32 UTC : avant : trafic coupé, règle ScoringNoTraffic absente
+débit /predict : [{'metric': {}, 'value': [1798852592.724, '0']}]
+alertes Scoring* : aucune

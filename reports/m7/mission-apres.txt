@@ -1,0 +1,3 @@
+== 01:28:11 UTC : après : trafic relancé
+débit /predict : [{'metric': {}, 'value': [1798853292, '19.961403508771927']}]
+alertes Scoring* : aucune

@@ -1,0 +1,22 @@
+# Mission M7 : incident silencieux = le trafic s'arrête (client amont en panne, route coupée).
+# L'API répond 200 à /health, aucune 5xx : les alertes d'erreur ne voient rien.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: scoring-alerts-m7
+  namespace: monitoring
+  labels:
+    release: kube-prom-stack
+spec:
+  groups:
+    - name: scoring.alerts.m7
+      interval: 30s
+      rules:
+        - alert: ScoringNoTraffic
+          expr: (sum(scoring:predict_requests:rate5m{namespace="scoring"}) or vector(0)) < 0.05
+          for: 2m
+          labels: {severity: warning, team: ml-platform}
+          annotations:
+            summary: "Scoring : plus aucune demande /predict reçue"
+            description: "Débit /predict : {{ $value | humanize }} req/s sur 5 min alors que le service est en ligne."
+            runbook: "monitoring/runbooks.md#scoringnotraffic"
