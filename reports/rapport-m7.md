@@ -37,7 +37,7 @@ Démo réalisée le 2027-01-02 (horodatages UTC, journal complet dans `reports/m
 
 | Horodatage (UTC) | Événement |
 |---|---|
-| 13:1x | début du trafic dérivé (âge x0,6, montant x2,5), 20 req/s ; taux de refus de 57 % à environ 64 % |
+| 13:HH:MM | début du trafic dérivé (âge x0,6, montant x2,5), 20 req/s ; taux de refus de 57 % à environ 64 % |
 | 13:18:20 | job de drift (CronJob lancé à la main) sur 5 000 demandes : `age` PSI 4,176 et `credit_amount` PSI 1,431 en dérive, 18 autres variables stables (2/20) ; métriques dans Prometheus |
 | 13:22:48 | alerte `ScoringDataDrift` Firing (`age`, `credit_amount`), notification reçue sur le webhook |
 | 13:23:49 | webhook de ré-entraînement (Lab 6) : HTTP 202, run KFP `731c3089-5ddd-4b80-bad8-554c5d83a930` |
