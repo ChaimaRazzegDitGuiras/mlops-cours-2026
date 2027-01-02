@@ -92,3 +92,11 @@ le drift n'est plus surveillé.
 **Agir** : causes fréquentes : image absente du registry, Secret `s3-credentials` manquant
 dans `monitoring`, Loki ou Pushgateway injoignable, ConfigMap `scoring-drift-reference`
 absente. Relancer à la main : `kubectl create job --from=cronjob/scoring-drift manual-$(date +%s) -n monitoring`.
+
+## ScoringNoTraffic
+
+**Signification** : le service de scoring ne reçoit presque plus de demandes `/predict` (moins de 0,05 req/s sur 5 min) alors qu'il est en ligne. Aucune erreur n'est visible : c'est l'incident silencieux par excellence.
+
+**Confirmer** : `sum(rate(http_requests_total{isvc="scoring-model",handler="/predict"}[5m]))` dans Prometheus ; panneau RPS du dashboard `scoring-overview` ; `curl -H "Host: $ISVC_HOST" http://localhost:30080/health` doit répondre `ok` (l'API est saine).
+
+**Que faire** : 1) vérifier le client amont (l'application qui appelle le scoring) et la route (passerelle Kourier, DNS) ; 2) vérifier qu'un déploiement récent n'a pas changé l'URL ou le Host ; 3) si c'est attendu (nuit, maintenance), poser un silence dans Alertmanager ; 4) sinon, prévenir l'équipe du client.

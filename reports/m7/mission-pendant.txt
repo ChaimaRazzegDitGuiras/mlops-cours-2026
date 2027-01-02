@@ -1,0 +1,3 @@
+== 01:21:16 UTC : pendant : règle ajoutée, trafic toujours coupé
+débit /predict : [{'metric': {}, 'value': [1798852876.036, '0']}]
+alertes Scoring* : [('ScoringNoTraffic', 'firing')]
