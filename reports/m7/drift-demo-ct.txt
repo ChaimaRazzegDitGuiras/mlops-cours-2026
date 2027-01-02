@@ -1,0 +1,27 @@
+Référence : 800 lignes (s3://dvc-store/scoring/files/md5/77/f6be6148e414198654bf8ff4e12d13)
+Courant   : 5000 demandes (Loki, 60 dernières minutes)
+
+variable                          psi  dérive (seuil 0.25)
+age                             4.271  OUI
+credit_amount                   1.423  OUI
+purpose                         0.079  -
+duration                        0.058  -
+employment                      0.056  -
+personal_status                 0.034  -
+savings_status                  0.032  -
+installment_commitment          0.031  -
+existing_credits                0.019  -
+other_parties                   0.016  -
+credit_history                  0.015  -
+residence_since                 0.014  -
+job                             0.013  -
+other_payment_plans             0.004  -
+checking_status                 0.004  -
+property_magnitude              0.004  -
+num_dependents                  0.003  -
+foreign_worker                  0.001  -
+own_telephone                   0.001  -
+housing                         0.000  -
+
+2/20 variables en dérive (part 0.10)
+Webhook CT http://localhost:8095/drift -> HTTP 202 {"status":"triggered","reason":"dérive sur 10% des variables (age, credit_amount)","run_id":"731c3089-5ddd-4b80-bad8-554c5d83a930"}
