@@ -1,0 +1,8 @@
+2027-01-02T13:10:32Z début du trafic dérivé (age x0.6, credit_amount x2.5)
+2027-01-02T13:18:20Z lancement du job de drift (cluster)
+2027-01-02T13:20:58Z métriques de drift visibles dans Prometheus
+2027-01-02T13:21:04Z lancement du calcul local + webhook de ré-entraînement (Lab 6)
+2027-01-02T13:22:48Z alerte ScoringDataDrift FIRING (age, credit_amount)
+2027-01-02T13:22:48Z lancement du calcul local + webhook de ré-entraînement (Lab 6)
+2027-01-02T13:23:31Z 2e essai : calcul local avec les identifiants S3 (1er essai : NoCredentialsError)
+2027-01-02T13:23:49Z webhook CT : HTTP 202, run_id 731c3089-5ddd-4b80-bad8-554c5d83a930 (drift 10 % : age, credit_amount)

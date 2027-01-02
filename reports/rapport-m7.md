@@ -33,15 +33,16 @@ Routage par sévérité (AlertmanagerConfig) vers un webhook dont l'URL est dans
 
 ## 4. Démo drift -> alerte -> ré-entraînement
 
-La démo complète (trafic dérivé, alerte `ScoringDataDrift`, webhook de ré-entraînement du Lab 6) n'a **pas été réalisée** faute de temps. Ce qui a été fait et mesuré :
+Démo réalisée le 2027-01-02 (horodatages UTC, journal complet dans `reports/m7/demo-drift.txt`) :
 
 | Horodatage (UTC) | Événement |
 |---|---|
-| 2027-01-02 00:23 | job de drift manuel sur 5 000 demandes réelles lues dans Loki, trafic normal : 0/20 variables en dérive (PSI maximum 0,150 sur credit_amount, seuil 0,25) |
-| 2027-01-02 00:23 | métriques `ml_drift_score` poussées au Pushgateway, rapport Evidently déposé sur S3 |
-| non réalisé | trafic dérivé (âge x0,6, montant x2,5), alerte Firing, run KFP |
+| 13:1x | début du trafic dérivé (âge x0,6, montant x2,5), 20 req/s ; taux de refus de 57 % à environ 64 % |
+| 13:18:20 | job de drift (CronJob lancé à la main) sur 5 000 demandes : `age` PSI 4,176 et `credit_amount` PSI 1,431 en dérive, 18 autres variables stables (2/20) ; métriques dans Prometheus |
+| 13:22:48 | alerte `ScoringDataDrift` Firing (`age`, `credit_amount`), notification reçue sur le webhook |
+| 13:23:49 | webhook de ré-entraînement (Lab 6) : HTTP 202, run KFP `731c3089-5ddd-4b80-bad8-554c5d83a930` |
 
-La chaîne de mesure (Loki, Evidently, Pushgateway, Prometheus) est donc en place ; le déclenchement sur un vrai drift reste à démontrer.
+État du run KFP : Running au moment du rendu. Sorties brutes : `reports/m7/drift-demo-job.txt` et `reports/m7/drift-demo-ct.txt`. La promotion automatique est désactivée (`CT_AUTO_PROMOTE=0`) : le modèle éventuel s'arrêterait au canary à 10 %, à juger par l'analyse de l'étape 5.
 
 ## 5. Analyse du canary
 
